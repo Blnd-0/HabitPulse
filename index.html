@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HabitPulse</title>
+<meta name="claude:search" content="HabitPulse is a mobile habit-tracker web app. You log a daily habit with one tap, undo it, and protect your streak with a buffer day when you miss one. It looks like a phone app in calm teal with a small orange mascot called Pip, a progress ring, habit cards and a bottom tab bar. Similar to streak and habit tracker apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F5F1;--white:#fff;--line:#E4E1D8;--pri:#0B6E6E;--pri-d:#084F4F;--pri-s:#E2F0EE;--ember:#F0A02A;--ember-s:#FCEFD7;--ember-t:#8A5300;--ok:#1E7A46;--ok-s:#E3F3EA;--err:#B42318;--err-s:#FCE9E7;--ink:#14201F;--muted:#5D6968}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#DDE6E4;color:var(--ink);font:15px/22px "Plus Jakarta Sans",system-ui,sans-serif;display:flex;justify-content:center;align-items:flex-start}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.wrap{display:flex;gap:24px;align-items:flex-start;padding:24px 16px}
+.phone{position:relative;width:402px;max-width:100vw;height:874px;max-height:calc(100dvh - 48px);background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 30px 80px rgba(11,60,60,.25),0 0 0 10px #14201F;display:flex;flex-direction:column}
+@media(max-width:520px){body{background:var(--bg)}.wrap{padding:0;display:block}.phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}.demo{display:none}.demo-m{display:flex!important}}
+.scr{flex:1;overflow-y:auto;padding:16px 22px 24px}
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.back{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;border-radius:12px}
+.back:hover{background:var(--pri-s)}
+h1{font-size:24px;line-height:32px;margin:6px 0 0;font-weight:700}
+h2{font-size:17px;line-height:24px;margin:0;font-weight:600}
+.date{color:var(--muted);font-size:13px;line-height:18px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+.card{background:var(--white);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(20,32,31,.05)}
+.hero{background:var(--pri);color:#fff;border-radius:24px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;margin-top:20px;box-shadow:0 10px 24px rgba(11,110,110,.25)}
+.hero small{font-size:12px;font-weight:600;letter-spacing:.06em;opacity:.85}
+.hero b{display:block;font-size:32px;line-height:40px;font-weight:700}
+.hero p{margin:0;font-size:13px;line-height:18px;opacity:.9}
+.ring{width:88px;height:88px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .4s ease;transform:rotate(-90deg);transform-origin:50% 50%}
+.status{width:100%;text-align:left;display:flex;gap:8px;align-items:center;min-height:44px;background:var(--pri-s);color:var(--pri-d);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:13px;line-height:18px}
+.banner{display:flex;gap:12px;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:13px;line-height:18px}
+.banner b{display:block;font-size:15px;line-height:22px}
+.banner.warn{background:var(--ember-s);color:var(--ember-t)}
+.banner.ok{background:var(--ok-s);color:var(--ok)}
+.banner .act{margin-left:auto;font-weight:700;min-height:44px;padding:0 4px;align-self:flex-start;margin-top:-10px}
+.row{display:flex;align-items:center;gap:14px;background:var(--white);border-radius:18px;padding:12px 12px 12px 16px;margin-bottom:12px;min-height:76px;transition:background .3s}
+.row .ic{width:44px;height:44px;border-radius:12px;background:var(--pri-s);display:grid;place-items:center;color:var(--pri);flex:none}
+.row .tx{flex:1;text-align:left}
+.row .tx b{display:block;font-weight:600}
+.row .tx span{font-size:13px;line-height:18px;color:var(--muted)}
+.row.done .tx span{color:var(--ok)}
+.chk{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;transition:all .3s ease;color:#fff}
+.row.done .chk{background:var(--pri);border-color:var(--pri);transform:scale(1)}
+.chk svg{opacity:0;transform:scale(.4);transition:all .3s}
+.row.done .chk svg{opacity:1;transform:scale(1)}
+.pip{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:10px 16px 10px 10px;margin-top:4px}
+.pip img{width:72px;height:79px;flex:none}
+.pip b{display:block;font-weight:600}
+.pip span{font-size:13px;line-height:18px;color:var(--muted)}
+.nav{display:flex;background:var(--white);border-top:1px solid var(--line);padding:8px 8px 18px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--muted);font-size:13px;border-radius:12px}
+.nav button[aria-current=page]{color:var(--pri);font-weight:700}
+.bottom{padding:14px 22px 24px;background:var(--bg)}
+.btn{width:100%;min-height:52px;border-radius:16px;background:var(--pri);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .1s,transform .1s}
+.btn:active{background:var(--pri-d);transform:scale(.98)}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;transform:none}
+.btn.sec{background:var(--white);color:var(--pri);border:1.5px solid var(--pri)}
+.toast{position:absolute;left:22px;right:22px;bottom:96px;display:flex;align-items:center;gap:10px;border-radius:14px;padding:0 6px 0 16px;min-height:52px;color:#fff;background:var(--ink);font-size:14px;transform:translateY(20px);opacity:0;transition:all .25s ease;pointer-events:none;z-index:5}
+.toast.show{transform:none;opacity:1;pointer-events:auto}
+.toast.err{background:var(--err)}
+.toast .act{margin-left:auto;color:var(--ember);font-weight:700;min-height:44px;padding:0 12px}
+.toast.err .act{color:#fff;text-decoration:underline}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--white);border-radius:20px;padding:8px}
+.step button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.step .m{background:var(--pri-s);color:var(--pri)}
+.step .p{background:var(--pri);color:#fff}
+.step div{text-align:center;font-weight:600;font-size:17px}
+.step div span{display:block;font-weight:400;font-size:13px;color:var(--muted);line-height:16px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:5px;transition:width .4s}
+.hist{padding:4px 20px}
+.hist div{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.hist div:last-child{border:0}
+.hist b{display:flex;gap:8px;align-items:center;font-weight:600}
+.tog{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .25s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s ease}
+.tog[aria-checked=true]{background:var(--pri)}
+.tog[aria-checked=true]::after{transform:translateX(20px)}
+.togw{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:44px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--white);font-weight:500;transition:all .2s}
+.chip[aria-pressed=true]{background:var(--pri-s);border-color:var(--pri);color:var(--pri);font-weight:600}
+.big{font-size:32px;line-height:40px;font-weight:700;margin:6px 0}
+.sk{background:var(--line);border-radius:10px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.center{text-align:center}
+.sum div{display:flex;justify-content:space-between;min-height:48px;align-items:center;border-bottom:1px solid var(--line)}
+.sum div:last-child{border:0}
+.sum span{color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:24px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:13px;color:var(--muted)}
+.chart i{width:100%;max-width:30px;background:var(--pri);border-radius:8px}
+.chart i.fz{background:var(--ember)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stats b{display:block;font-size:24px;line-height:32px}
+.stats span{font-size:13px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.field label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.field input{font:inherit;font-size:16px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--white);padding:0 16px;color:var(--ink)}
+.field input:focus{border:2px solid var(--pri);outline:0;padding:0 15px}
+.field input:disabled{background:var(--bg);color:var(--muted)}
+.field small{color:var(--muted);font-size:13px}
+.addrow{display:flex;gap:10px}.addrow input{flex:1}.addrow button{width:52px;border-radius:14px;background:var(--pri);color:#fff;display:grid;place-items:center}.addrow button:disabled{background:var(--line);color:var(--muted)}
+.demo{width:260px;background:#fff;border-radius:20px;padding:18px;font-size:14px;line-height:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.demo h3{margin:0 0 4px;font-size:15px}
+.demo p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.demo button{display:block;width:100%;text-align:left;min-height:44px;border-radius:12px;padding:0 12px;margin-bottom:6px;background:var(--bg)}
+.demo button:hover{background:var(--pri-s)}
+.demo-m{display:none;position:absolute;top:10px;right:12px;z-index:9;min-height:32px;padding:0 10px;border-radius:16px;background:var(--white);border:1px solid var(--line);font-size:12px;align-items:center}
+.sheet{position:absolute;inset:0;background:rgba(20,32,31,.4);display:none;align-items:flex-end;z-index:20}
+.sheet.open{display:flex}
+.sheet .demo{width:100%;border-radius:20px 20px 0 0;display:block}
+.fade{animation:in .25s ease}
+button.status .go{margin-left:auto;font-weight:600;white-space:nowrap}
+.addh{width:100%;display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:18px;padding:12px 16px;min-height:60px;color:var(--pri);font-weight:600;margin-bottom:12px;background:transparent}
+.addh .ic{width:36px;height:36px;border-radius:10px;background:var(--pri-s);display:grid;place-items:center}
+.howto{list-style:none;padding:0;margin:12px 0 0;display:flex;gap:8px}
+.howto li{flex:1;background:var(--white);border-radius:14px;padding:10px;font-size:13px;line-height:18px;color:var(--muted)}
+.howto li b{display:block;color:var(--pri);font-size:12px;letter-spacing:.06em}
+@media(max-width:520px){.today-pip{display:none}.hero{padding:16px 18px;margin-top:14px}.hero b{font-size:28px;line-height:34px}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <button class="demo-m" id="demoBtn" aria-label="Open demo controls">Demo</button>
+    <main class="scr" id="scr" aria-live="polite"></main>
+    <div id="foot"></div>
+    <div class="toast" id="toast" role="status"><span id="toastIc"></span><span id="toastTx"></span><button class="act" id="toastAct"></button></div>
+    <div class="sheet" id="sheet"><div class="demo" id="demoM"></div></div>
+  </div>
+  <aside class="demo" id="demo"></aside>
+</div>
+<script>
+{
+const I={
+ book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+ drop:'<path d="M12 2.7 5.6 9.1a9 9 0 1 0 12.8 0z"/>',
+ act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ back:'<path d="m15 18-6-6 6-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ minus:'<path d="M5 12h14"/>',
+ home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ chart:'<path d="M12 20V10M18 20V4M6 20v-4"/>',
+ alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+const ic=(n,s=24,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const logo='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="11" stroke="#E2F0EE" stroke-width="4.5"/><path d="M16 5a11 11 0 1 1-11 11" stroke="#0B6E6E" stroke-width="4.5" stroke-linecap="round"/><circle cx="5" cy="16" r="3.2" fill="#F0A02A"/></svg>';
+const PIP={firedup:'assets/pip_firedup.png',chill:'assets/pip_chill.png',worried:'assets/pip_worried.png',moody:'assets/pip_moody.png',relieved:'assets/pip_relieved.png'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRESETS=[
+ {id:'read',name:'Read 15 minutes',icon:'book',streak:12,start:'Starts at 2 minutes a day',unit:'min',step:5,goal:15,amt:0},
+ {id:'water',name:'Drink 2 litres of water',icon:'drop',streak:8,start:'Starts at 1 glass a day',unit:'ml',step:250,goal:2000,amt:0},
+ {id:'stretch',name:'Stretch 5 minutes',icon:'act',streak:4,start:'Starts at 1 minute a day',unit:'min',step:1,goal:5,amt:0}
+];
+const fresh=()=>({screen:'onboard',picked:['read','water'],custom:[],habits:[],risk:false,protectedDay:false,offline:false,bufferOn:true,reason:'Travelling',target:3,detail:null,undo:null,loading:false});
+let S=fresh();
+const $=id=>document.getElementById(id);
+const scr=$('scr'),foot=$('foot');
+const today=new Date();
+const dstr=today.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const hour=today.getHours();
+const greet=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+const doneN=()=>S.habits.filter(h=>h.done).length;
+const fmt=(h,v)=>h.unit==='ml'?(v/1000).toFixed(1)+' L':v+' min';
+let tTimer;
+function toast(msg,{err=false,act='',fn=null,ms=3000}={}){
+  const t=$('toast');t.className='toast show'+(err?' err':'');
+  $('toastIc').innerHTML=ic(err?'alert':'check',20);$('toastTx').textContent=msg;
+  const a=$('toastAct');a.textContent=act;a.style.display=act?'':'none';a.onclick=()=>{hideToast();fn&&fn()};
+  clearTimeout(tTimer);if(ms)tTimer=setTimeout(hideToast,ms);
+}
+function hideToast(){$('toast').className='toast'}
+function go(s,extra){Object.assign(S,{screen:s},extra||{});hideToast();render();scr.scrollTop=0}
+function nav(cur){
+  const t=[['today','Today','home'],['streaks','Streaks','shield'],['insights','Insights','chart']];
+  return `<nav class="nav" aria-label="Main">${t.map(([k,l,i])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function pip(mood,title,body){return `<div class="pip"><img src="${PIP[mood]}" alt="Pip, ${mood}"><div><b>${esc(title)}</b><span>${esc(body)}</span></div></div>`}
+function ring(p){const r=37,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 88 88" role="img" aria-label="${Math.round(p*100)} percent done"><circle cx="44" cy="44" r="${r}" stroke="rgba(255,255,255,.25)"/><circle class="fg" cx="44" cy="44" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/><text x="44" y="50" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="Plus Jakarta Sans">${Math.round(p*100)}%</text></svg>`}
+const V={};
+V.onboard=()=>{
+  const all=PRESETS.concat(S.custom);const full=S.picked.length>=3;
+  scr.innerHTML=`<div class="top" style="gap:10px">${logo}<b style="font-size:18px">habitpulse</b></div>
+  <h1 style="margin-top:20px">Pick your first habits</h1><p class="date" style="font-size:15px;line-height:22px;margin:6px 0 18px">Tap up to three. You can change them later.</p>
+  ${all.map(h=>{const on=S.picked.includes(h.id);return `<button class="row ${on?'done':''}" data-pick="${h.id}" aria-pressed="${on}" style="width:100%"><span class="ic">${ic(h.icon)}</span><span class="tx"><b>${esc(h.name)}</b><span style="color:var(--ok)">${esc(h.start)}</span></span><span class="chk">${ic('check',22,3)}</span></button>`}).join('')}
+  <div class="field"><label for="newh">Or name your own</label><div class="addrow"><input id="newh" placeholder="e.g. Walk 10 minutes" maxlength="40" ${full?'disabled':''}><button id="addh" aria-label="Add habit" ${full?'disabled':''}>${ic('plus')}</button></div><small>${full?'You can add up to 3 habits. Remove one to add another.':'Keep it small: something you can do in 2 minutes.'}</small></div>
+  <div style="margin-top:18px">${pip('chill','Hi, I am Pip.','Start small. Two minutes a day is enough.')}</div>`;
+  foot.innerHTML=`<div class="bottom"><button class="btn" id="cont" ${S.picked.length?'':'disabled'}>Continue</button></div>`;
+  scr.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;if(S.picked.includes(id))S.picked=S.picked.filter(x=>x!==id);else if(S.picked.length<3)S.picked.push(id);else{toast('You can pick up to three. Remove one first.',{ms:2500});return}render()});
+  const add=()=>{const v=$('newh').value.trim();if(!v||S.picked.length>=3)return;const id='c'+Date.now();S.custom.push({id,name:v,icon:'leaf',streak:0,start:'Your own habit',unit:'min',step:1,goal:2,amt:0});S.picked.push(id);render()};
+  $('addh').onclick=add;$('newh').onkeydown=e=>{if(e.key==='Enter')add()};
+  $('cont').onclick=()=>{const all=PRESETS.concat(S.custom);S.habits=all.filter(h=>S.picked.includes(h.id)).map(h=>({...h,done:false,amt:0}));const w=S.habits.find(h=>h.id==='water');if(w){w.done=true;w.amt=2000}go('today',{loading:true});setTimeout(()=>{S.loading=false;if(S.screen==='today')render()},1500)};
+};
+V.today=()=>{
+  if(S.loading){scr.innerHTML=`<h1>${greet}, Ala</h1><div class="date">${dstr}</div><div class="sk" style="height:132px;border-radius:24px;margin-top:20px"></div><div class="lbl">Today’s habits</div>${[1,2,3].map(()=>`<div class="row" aria-hidden="true"><span class="sk" style="width:44px;height:44px"></span><span style="flex:1"><span class="sk" style="display:block;height:12px;width:60%;margin-bottom:8px"></span><span class="sk" style="display:block;height:10px;width:35%"></span></span><span class="sk" style="width:48px;height:48px;border-radius:50%"></span></div>`).join('')}<span class="date">Loading your habits…</span>`;foot.innerHTML=nav('today');bindNav();return}
+  if(!S.habits.length){scr.innerHTML=`<h1>${greet}, Ala</h1><div class="date">${dstr}</div><div class="center fade" style="padding:40px 0 20px"><img src="${PIP.chill}" alt="Pip" width="120"><h2 style="font-size:24px;line-height:32px;margin-top:12px">No habits yet</h2><p class="date" style="font-size:15px">Start with one small step. Two minutes is enough.</p><button class="btn" id="addFirst" style="margin-top:16px">Add your first habit</button></div>`;foot.innerHTML=nav('today');bindNav();$('addFirst').onclick=()=>go('onboard');return}
+  const n=doneN(),t=S.habits.length,left=t-n,best=Math.max(...S.habits.map(h=>h.streak));
+  let mood='chill',pt=['','One','Two','Three','Four','Five','Six'][left]+' to go.',pb='Small steps count. Log one now.';
+  if(n===t){mood='firedup';pt='Look at you go!';pb='Clean sweep today. See you tomorrow.'}
+  else if(S.risk&&!S.protectedDay){mood='worried';pt='Psst. Your streak needs you.';pb='Add a buffer day and we are safe.'}
+  else if(S.protectedDay){mood='relieved';pt='Phew. I have got you.';pb='Yesterday is covered. Log one today.'}
+  let top='';
+  if(S.risk&&!S.protectedDay)top=`<div class="banner warn fade" role="alert">${ic('alert',22)}<div><b>Your streak is at risk</b>You missed yesterday. Add a buffer day so it does not reset.</div><button class="act" id="adjust">Adjust</button></div>`;
+  else if(S.protectedDay)top=`<div class="banner ok fade">${ic('shield',22)}<div><b>Streak protected</b>Your ${best}-day streak is safe. Weekly target: ${S.target} days.</div><button class="act" data-go="streaks">View</button></div>`;
+  scr.innerHTML=`<h1>${greet}, Ala</h1><div class="date">${dstr}</div>${top}
+  <div class="hero"><div><small>TODAY</small><b>${n} of ${t}</b><p>${n===t?'Done · streak is now '+(best+1)+' days':left+' left today · '+best+'-day streak'}</p></div>${ring(n/t)}</div>
+  ${!S.risk&&!S.protectedDay?`<button class="status" id="statusBtn" aria-label="Streak safe. 1 buffer day ready if you miss one. Open streak buffer">${ic('shield',18)}<span>Streak safe · 1 buffer day ready</span><span class="go">How? ›</span></button>`:''}
+  <div class="lbl">Today’s habits</div>
+  ${S.habits.map(h=>`<div class="row ${h.done?'done':''}" data-row="${h.id}"><button class="ic" data-open="${h.id}" aria-label="Open ${esc(h.name)}">${ic(h.icon)}</button><button class="tx" data-open="${h.id}"><b>${esc(h.name)}</b><span>${h.done?'Done today · ':''}${h.done?h.streak+1:h.streak}-day streak</span></button><button class="chk" data-log="${h.id}" aria-label="${h.done?'Undo ':'Log '}${esc(h.name)}" aria-pressed="${h.done}">${ic('check',22,3)}</button></div>`).join('')}
+  ${t<6?`<button class="addh" id="addHabit"><span class="ic">${ic('plus',20)}</span>Add a habit</button>`:''}
+  <div class="today-pip">${pip(mood,pt,pb)}</div>`;
+  foot.innerHTML=nav('today');bindNav();
+  if($('statusBtn'))$('statusBtn').onclick=()=>go('buffer',{prev:'today'});
+  if($('addHabit'))$('addHabit').onclick=()=>go('add');
+  if($('adjust'))$('adjust').onclick=()=>go('buffer',{prev:'today'});
+  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  scr.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go('detail',{detail:b.dataset.open}));
+  scr.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>{
+    const h=S.habits.find(x=>x.id===b.dataset.log);
+    if(S.offline&&!h.done){toast('Could not save. You are offline.',{err:true,act:'Retry',ms:0,fn:()=>{S.offline=false;b.click()}});return}
+    const was={done:h.done,amt:h.amt};h.done=!h.done;if(h.done)h.amt=Math.max(h.amt,h.goal);
+    render();
+    if(h.done)toast(`Logged · ${doneN()} of ${S.habits.length} done`,{act:'Undo',fn:()=>{Object.assign(h,was);render();toast('Undone. Nothing was saved.',{ms:2000})}});
+    else toast(`Unchecked · ${doneN()} of ${S.habits.length} done`,{act:'Undo',fn:()=>{Object.assign(h,was);render()}});
+  });
+};
+V.detail=()=>{
+  const h=S.habits.find(x=>x.id===S.detail);if(!h){go('today');return}
+  const p=Math.min(1,h.amt/h.goal);
+  const days=['Yesterday','2 days ago','3 days ago'];
+  const hist=[S.risk&&!S.protectedDay?'missed':(S.protectedDay?'buffer':'done'),'done','done'];
+  scr.innerHTML=`<div class="top"><button class="back" data-back aria-label="Back to Today">${ic('back')}</button><h2>${esc(h.name)}</h2></div>
+  <div class="card" style="margin-top:12px"><div class="lbl" style="margin:0">Today</div><div class="big">${h.unit==='ml'?(h.amt/1000).toFixed(1)+' / '+(h.goal/1000).toFixed(1)+' L':h.amt+' / '+h.goal+' min'}</div><div class="bar"><i style="width:${p*100}%"></i></div><span class="date">${h.streak}-day streak · ${h.amt>=h.goal?'goal reached today':Math.ceil((h.goal-h.amt)/h.step)+' taps to go'}</span></div>
+  <div class="step" style="margin-top:16px"><button class="m" id="mi" aria-label="Less per tap">${ic('minus')}</button><div>${h.unit==='ml'?h.step+' ml':h.step+' min'}<span>per tap</span></div><button class="p" id="pl" aria-label="More per tap">${ic('plus')}</button></div>
+  <div class="lbl">This week</div>
+  <div class="card hist">${days.map((d,i)=>`<div><span>${d}</span><b>${hist[i]==='done'?fmt(h,h.goal)+' <span style="color:var(--ok)">'+ic('check',20)+'</span>':hist[i]==='buffer'?'Buffer <span style="color:var(--ember-t)">'+ic('shield',20)+'</span>':'Missed <span style="color:var(--muted)">'+ic('x',20)+'</span>'}</b></div>`).join('')}</div>`;
+  foot.innerHTML=`<div class="bottom"><button class="btn" id="logb">Log ${h.unit==='ml'?h.step+' ml':h.step+' min'}</button></div>`;
+  scr.querySelector('[data-back]').onclick=()=>go('today');
+  const steps=h.unit==='ml'?[100,250,500]:[1,2,5,10];
+  $('mi').onclick=()=>{const i=steps.indexOf(h.step);if(i>0){h.step=steps[i-1];render()}};
+  $('pl').onclick=()=>{const i=steps.indexOf(h.step);if(i<steps.length-1){h.step=steps[i+1];render()}};
+  const log=()=>{if(S.offline){toast('Could not save. You are offline.',{err:true,act:'Retry',ms:0,fn:()=>{S.offline=false;log()}});return}
+    const was={done:h.done,amt:h.amt};h.amt=Math.min(h.goal,h.amt+h.step);if(h.amt>=h.goal)h.done=true;render();
+    toast(`Logged ${h.unit==='ml'?h.step+' ml':h.step+' min'}${h.done?' · goal reached':''}`,{act:'Undo',fn:()=>{Object.assign(h,was);render()}})};
+  $('logb').onclick=log;
+};
+V.buffer=()=>{
+  const best=Math.max(...S.habits.map(h=>h.streak),0);
+  scr.innerHTML=`<div class="top"><button class="back" data-back aria-label="Back">${ic('back')}</button><h2>Streak buffer</h2></div>
+  <ol class="howto" aria-label="How it works"><li><b>1</b>Keep the buffer on</li><li><b>2</b>Pick a target (optional)</li><li><b>3</b>Tap ${S.risk?'Protect':'Save'}</li></ol>
+  <div class="card" style="margin-top:12px"><div class="lbl" style="margin:0">Current streak</div><div class="big">${best} days</div><span class="date">${S.risk?'You missed yesterday · 1 day to cover':'Nothing missed · buffer ready for when you need it'}</span></div>
+  <div class="card" style="margin-top:16px;padding:14px 20px"><button class="togw" role="switch" id="tg" aria-checked="${S.bufferOn}"><span style="flex:1"><b style="display:block;font-weight:600">Streak buffer</b><span class="date">Covers a missed day so your streak does not reset.</span></span><span class="tog" aria-checked="${S.bufferOn}"></span></button></div>
+  <div class="lbl">What got in the way? (optional)</div>
+  <div class="chips">${['Travelling','Sick','Busy week'].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${S.reason===r}">${r}</button>`).join('')}</div>
+  <div class="lbl">Weekly target</div>
+  <div class="step"><button class="m" id="tm" aria-label="Fewer days">${ic('minus')}</button><div>${S.target} days<span>per week · was 5</span></div><button class="p" id="tp" aria-label="More days">${ic('plus')}</button></div>
+  <div style="margin-top:16px">${pip('chill','What is a buffer?',`It covers yesterday, so your ${best}-day streak keeps counting. Nothing else changes.`)}</div>`;
+  foot.innerHTML=`<div class="bottom"><button class="btn" id="prot" ${S.bufferOn?'':'disabled'}>${S.bufferOn?(S.risk?'Protect my streak':'Save'):'Turn on the buffer to continue'}</button></div>`;
+  scr.querySelector('[data-back]').onclick=()=>go(S.prev||'today');
+  $('tg').onclick=()=>{S.bufferOn=!S.bufferOn;const b=$('tg');b.setAttribute('aria-checked',S.bufferOn);b.querySelector('.tog').setAttribute('aria-checked',S.bufferOn);const p=$('prot');p.disabled=!S.bufferOn;p.textContent=S.bufferOn?(S.risk?'Protect my streak':'Save'):'Turn on the buffer to continue'};
+  scr.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.reason=S.reason===b.dataset.r?'':b.dataset.r;scr.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',S.reason===x.dataset.r))});
+  $('tm').onclick=()=>{if(S.target>1){S.target--;render()}};$('tp').onclick=()=>{if(S.target<7){S.target++;render()}};
+  $('prot').onclick=()=>{if(S.offline){toast('Could not save. You are offline.',{err:true,act:'Retry',ms:0,fn:()=>{S.offline=false;$('prot').click()}});return}if(!S.risk){go(S.prev||'today');toast(`Saved · buffer on, target ${S.target} days a week`,{ms:2500});return}S.protectedDay=true;go('protected')};
+};
+V.add=()=>{
+  const have=S.habits.map(h=>h.id);const opts=PRESETS.filter(h=>!have.includes(h.id));const full=S.habits.length>=6;
+  scr.innerHTML=`<div class="top"><button class="back" data-back aria-label="Back to Today">${ic('back')}</button><h2>Add a habit</h2></div>
+  <p class="date" style="font-size:15px;line-height:22px;margin:12px 0 0">Keep it small: something you can do in two minutes. You can track up to six.</p>
+  ${opts.length?`<div class="lbl">Suggestions</div>${opts.map(h=>`<button class="row" data-addp="${h.id}" style="width:100%"><span class="ic">${ic(h.icon)}</span><span class="tx"><b>${esc(h.name)}</b><span>${esc(h.start)}</span></span><span class="chk">${ic('plus',22,3)}</span></button>`).join('')}`:''}
+  <div class="field"><label for="newh2">Name your own</label><div class="addrow"><input id="newh2" placeholder="e.g. Walk 10 minutes" maxlength="40" ${full?'disabled':''}><button id="addh2" aria-label="Add this habit" ${full?'disabled':''}>${ic('plus')}</button></div><small>${full?'You already track six habits. Finish one before adding more.':'It starts at 2 minutes a day.'}</small></div>
+  <div style="margin-top:18px">${pip('firedup','New habit, new streak.','Start tiny. I will cheer every tap.')}</div>`;
+  foot.innerHTML=nav('today');bindNav();
+  scr.querySelector('[data-back]').onclick=()=>go('today');
+  const added=h=>{S.habits.push({...h,done:false,amt:0});go('today');toast(`Added · ${h.name}`,{act:'Undo',fn:()=>{S.habits=S.habits.filter(x=>x.id!==h.id);render()}})};
+  scr.querySelectorAll('[data-addp]').forEach(b=>b.onclick=()=>added(PRESETS.find(p=>p.id===b.dataset.addp)));
+  const own=()=>{const v=$('newh2').value.trim();if(!v){toast('Type a name first, e.g. Walk 10 minutes.',{err:true,ms:2500});return}if(S.habits.length>=6)return;added({id:'c'+Date.now(),name:v,icon:'leaf',streak:0,start:'Your own habit',unit:'min',step:1,goal:2,amt:0})};
+  $('addh2').onclick=own;$('newh2').onkeydown=e=>{if(e.key==='Enter')own()};
+};
+V.protected=()=>{
+  const best=Math.max(...S.habits.map(h=>h.streak),0);
+  scr.innerHTML=`<div class="center fade" style="padding-top:40px"><img src="${PIP.relieved}" alt="Pip, relieved" width="140"><h1>Streak protected</h1><p class="date" style="font-size:15px;line-height:22px">Your ${best}-day streak is safe${S.reason==='Travelling'?' while you travel':''}. We will check in on Friday.</p></div>
+  <div class="card sum" style="margin-top:20px;padding:6px 20px"><div><span>Buffer</span><b>1 day used</b></div><div><span>Weekly target</span><b>${S.target} days (was 5)</b></div><div><span>Reason</span><b>${esc(S.reason||'Not given')}</b></div></div>`;
+  foot.innerHTML=`<div class="bottom"><button class="btn" id="bt">Back to today</button></div>`;
+  $('bt').onclick=()=>go('today');
+};
+V.streaks=()=>{
+  scr.innerHTML=`<h1>Streaks</h1><div class="date">A missed day bends a streak. It never breaks it.</div><div class="lbl">Your habits</div>
+  ${S.habits.map(h=>`<div class="row"><span class="ic">${ic(h.icon)}</span><span class="tx"><b>${esc(h.name)}</b><span>${h.done?h.streak+1:h.streak}-day streak</span></span></div>`).join('')}
+  <div class="card" style="display:flex;gap:14px;align-items:center"><span class="ic" style="width:44px;height:44px;border-radius:12px;background:var(--ember-s);color:var(--ember-t);display:grid;place-items:center">${ic('shield')}</span><div style="flex:1"><b style="font-weight:600">Buffer days</b><div class="date">${S.protectedDay?'0 left this week · used for yesterday':'1 ready this week'}</div></div></div>
+  <button class="btn sec" id="adj" style="margin-top:16px">Adjust my streak</button>`;
+  foot.innerHTML=nav('streaks');bindNav();$('adj').onclick=()=>go('buffer',{prev:'streaks'});
+};
+V.insights=()=>{
+  const d=[['M',3],['T',3],['W',2],['T',3],['F',3],['S',2],['S',S.protectedDay?-1:doneN()]];
+  scr.innerHTML=`<h1>This week</h1><div class="date">Mon to Sun · habits done each day</div>
+  <div class="card" style="margin-top:20px"><div class="chart">${d.map(([l,v])=>`<div><span>${v<0?'B':v}</span><i class="${v<0?'fz':''}" style="height:${(v<0?1:v)/3*150}px" title="${v<0?'Covered by buffer':v+' done'}"></i><span>${l}</span></div>`).join('')}</div></div>
+  <div class="stats"><div class="card"><b>86%</b><span>Completion · +6% vs last week</span></div><div class="card"><b>${Math.max(...S.habits.map(h=>h.streak),0)+(S.habits.every(h=>h.done)?1:0)} days</b><span>Best streak</span></div></div>
+  <div style="margin-top:16px">${pip(S.protectedDay?'relieved':'chill','Steady week.','Two short days, no breaks. That is how habits stick.')}</div>`;
+  foot.innerHTML=nav('insights');bindNav();
+};
+function bindNav(){foot.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,{prev:b.dataset.go}))}
+function render(){(V[S.screen]||V.today)()}
+const demoHTML=()=>`<h3>Demo controls</h3><p>For the presentation. They set up each scenario; they are not part of the app.</p>
+ <button data-d="t1">Task 1 · start at Today</button>
+ <button data-d="t2">Task 2 · streak at risk</button>
+ <button data-d="off">${S.offline?'✓ ':''}Simulate offline (error state)</button>
+ <button data-d="load">Show loading state</button>
+ <button data-d="empty">Show empty state (no habits)</button>
+ <button data-d="reset">Restart from onboarding</button>`;
+function seed(){S.habits=PRESETS.map(h=>({...h,done:false,amt:0}));const w=S.habits[1];w.done=true;w.amt=2000}
+function demo(k){
+  if(k==='t1'){const o=S.offline;S=fresh();S.offline=o;seed();go('today')}
+  if(k==='t2'){const o=S.offline;S=fresh();S.offline=o;seed();S.risk=true;go('today')}
+  if(k==='off'){S.offline=!S.offline;toast(S.offline?'Offline mode on: saving will fail.':'Back online.',{ms:1800})}
+  if(k==='load'){if(!S.habits.length)seed();go('today',{loading:true});setTimeout(()=>{S.loading=false;if(S.screen==='today')render()},1500)}
+  if(k==='empty'){S=fresh();S.habits=[];go('today')}
+  if(k==='reset'){S=fresh();go('onboard')}
+  drawDemo();$('sheet').classList.remove('open');
+}
+function drawDemo(){for(const el of [$('demo'),$('demoM')]){el.innerHTML=demoHTML();el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>demo(b.dataset.d))}}
+$('demoBtn').onclick=()=>$('sheet').classList.add('open');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('open')};
+drawDemo();render();
+}
+</script>
+</body>
+</html>
