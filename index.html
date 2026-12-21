@@ -15,8 +15,8 @@ body{background:#DDE6E4;color:var(--ink);font:15px/22px "Plus Jakarta Sans",syst
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 .wrap{display:flex;gap:24px;align-items:flex-start;padding:24px 16px}
-.phone{position:relative;width:402px;max-width:100vw;height:874px;max-height:calc(100dvh - 48px);background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 30px 80px rgba(11,60,60,.25),0 0 0 10px #14201F;display:flex;flex-direction:column}
-@media(max-width:520px){body{background:var(--bg)}.wrap{padding:0;display:block}.phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}.demo{display:none}.demo-m{display:flex!important}}
+.phone{position:relative;width:402px;max-width:100vw;height:874px;max-height:calc(100dvh - 84px);background:var(--bg);border-radius:55px;overflow:hidden;box-shadow:0 30px 80px rgba(11,60,60,.25),0 0 0 9px #14201F,0 0 0 11px #3A4645;display:flex;flex-direction:column}
+@media(max-width:520px){body{background:var(--bg)}.sbar,.hbar,.dev-l,.dev::before,.dev::after,.notes,.notes-t{display:none!important}.dev{display:block}.wrap{padding:0;display:block}.phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}.demo{display:none}.demo-m{display:flex!important}}
 .scr{flex:1;overflow-y:auto;padding:16px 22px 24px}
 .top{display:flex;align-items:center;gap:8px;min-height:44px}
 .back{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;border-radius:12px}
@@ -113,6 +113,31 @@ h2{font-size:17px;line-height:24px;margin:0;font-weight:600}
 .demo button{display:block;width:100%;text-align:left;min-height:44px;border-radius:12px;padding:0 12px;margin-bottom:6px;background:var(--bg)}
 .demo button:hover{background:var(--pri-s)}
 .demo-m{display:none;position:absolute;top:10px;right:12px;z-index:9;min-height:32px;padding:0 10px;border-radius:16px;background:var(--white);border:1px solid var(--line);font-size:12px;align-items:center}
+.dev{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.dev::before,.dev::after{content:"";position:absolute;width:4px;border-radius:2px;background:#3A4645}
+.dev::before{left:-15px;top:120px;height:64px;box-shadow:0 84px 0 #3A4645}
+.dev::after{right:-15px;top:180px;height:96px}
+.dev-l{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sbar{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font-size:16px;font-weight:600;position:relative}
+.sbar .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}
+.sbar .si{display:flex;gap:6px;align-items:center}
+.hbar{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:30;pointer-events:none}
+.notes{order:-1;width:300px;background:#fff;border-radius:20px;padding:18px;font-size:14px;line-height:20px;box-shadow:0 10px 30px rgba(0,0,0,.08);max-height:calc(100dvh - 48px);overflow-y:auto}
+.notes[hidden]{display:none}
+.notes h3{margin:0 0 2px;font-size:15px}
+.notes .sub{margin:0 0 12px;color:var(--muted);font-size:12px}
+.notes .now{background:var(--pri-s);border-radius:14px;padding:12px;margin-bottom:12px}
+.notes .now b{display:block;color:var(--pri-d)}
+.notes .say{margin:6px 0 0;font-style:italic}
+.notes .next{margin:8px 0 0;font-weight:600}
+.notes .hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.notes .hs span{background:var(--ember-s);color:var(--ember-t);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600}
+.notes ol{margin:4px 0 12px;padding-left:20px;color:var(--muted);font-size:13px;line-height:18px}
+.notes li{margin-bottom:4px}
+.notes li.on{color:var(--ink);font-weight:700}
+.notes li.ok{text-decoration:line-through}
+.notes h4{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.notes-t{position:fixed;left:16px;bottom:16px;z-index:50;min-height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .sheet{position:absolute;inset:0;background:rgba(20,32,31,.4);display:none;align-items:flex-end;z-index:20}
 .sheet.open{display:flex}
 .sheet .demo{width:100%;border-radius:20px 20px 0 0;display:block}
@@ -130,15 +155,22 @@ button.status .go{margin-left:auto;font-weight:600;white-space:nowrap}
 </head>
 <body>
 <div class="wrap">
+  <aside class="notes" id="notes" hidden aria-label="Presenter notes"></aside>
+  <div class="dev">
   <div class="phone" id="phone">
+    <div class="sbar" aria-hidden="true"><span id="clock">9:41</span><i class="isl"></i><span class="si"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0M4 7a6 6 0 0 1 8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg><svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg></span></div>
+    <i class="hbar" aria-hidden="true"></i>
     <button class="demo-m" id="demoBtn" aria-label="Open demo controls">Demo</button>
     <main class="scr" id="scr" aria-live="polite"></main>
     <div id="foot"></div>
     <div class="toast" id="toast" role="status"><span id="toastIc"></span><span id="toastTx"></span><button class="act" id="toastAct"></button></div>
     <div class="sheet" id="sheet"><div class="demo" id="demoM"></div></div>
   </div>
+  <span class="dev-l">iPhone 17 · 402 × 874 pt</span>
+  </div>
   <aside class="demo" id="demo"></aside>
 </div>
+<button class="notes-t" id="notesT" aria-pressed="false" title="Show or hide presenter notes (press N)">Presenter notes · N</button>
 <script>
 {
 const I={
@@ -175,14 +207,14 @@ const hour=today.getHours();
 const greet=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
 const doneN=()=>S.habits.filter(h=>h.done).length;
 const fmt=(h,v)=>h.unit==='ml'?(v/1000).toFixed(1)+' L':v+' min';
-let tTimer;
+let tTimer,TS=null;
 function toast(msg,{err=false,act='',fn=null,ms=3000}={}){
-  const t=$('toast');t.className='toast show'+(err?' err':'');
+  const t=$('toast');t.className='toast show'+(err?' err':'');TS={err,act};
   $('toastIc').innerHTML=ic(err?'alert':'check',20);$('toastTx').textContent=msg;
   const a=$('toastAct');a.textContent=act;a.style.display=act?'':'none';a.onclick=()=>{hideToast();fn&&fn()};
-  clearTimeout(tTimer);if(ms)tTimer=setTimeout(hideToast,ms);
+  clearTimeout(tTimer);if(ms)tTimer=setTimeout(hideToast,ms);notes();
 }
-function hideToast(){$('toast').className='toast'}
+function hideToast(){$('toast').className='toast';TS=null;notes()}
 function go(s,extra){Object.assign(S,{screen:s},extra||{});hideToast();render();scr.scrollTop=0}
 function nav(cur){
   const t=[['today','Today','home'],['streaks','Streaks','shield'],['insights','Insights','chart']];
@@ -312,7 +344,7 @@ V.insights=()=>{
   foot.innerHTML=nav('insights');bindNav();
 };
 function bindNav(){foot.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,{prev:b.dataset.go}))}
-function render(){(V[S.screen]||V.today)()}
+function render(){(V[S.screen]||V.today)();notes()}
 const demoHTML=()=>`<h3>Demo controls</h3><p>For the presentation. They set up each scenario; they are not part of the app.</p>
  <button data-d="t1">Task 1 · start at Today</button>
  <button data-d="t2">Task 2 · streak at risk</button>
@@ -333,6 +365,38 @@ function demo(k){
 function drawDemo(){for(const el of [$('demo'),$('demoM')]){el.innerHTML=demoHTML();el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>demo(b.dataset.d))}}
 $('demoBtn').onclick=()=>$('sheet').classList.add('open');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('open')};
+
+const T1=['Onboarding: presets to pick, tap Continue','Skeleton while loading','Today: point at the ring, 1 of 3','Tap the check on Read 15 minutes','Tap Undo, then check again','Optional: Water row, stepper, Back'];
+const T2=['Demo controls: Task 2 · streak at risk','Amber banner, tap Adjust','Buffer: toggle off and on, point at Pip','Travelling chip, − target, Protect my streak','Streak protected: Back to today, green banner'];
+function cue(){
+ if(TS&&TS.err)return{t:0,i:-1,title:'Error state (offline)',say:'The error says what happened in plain words and gives a way out. Colour is never alone: icon plus text.',next:'Tap Retry on the red toast.',h:['H9 Recover from errors','H1 Status']};
+ const s=S.screen;
+ if(s==='onboard')return{t:1,i:0,title:'Onboarding',say:'Habits are preset to pick, not typed. Each chip is a 44 px target.',next:'Tap Continue.',h:['H6 Recognition over recall','Fitts’s law']};
+ if(s==='today'&&S.loading)return{t:1,i:1,title:'Loading skeleton',say:'While data loads, a skeleton shows where things will appear.',next:'Wait a second.',h:['H1 Visibility of status']};
+ if(s==='today'&&!S.habits.length)return{t:0,i:-1,title:'Empty state',say:'An empty screen still tells her what to do next.',next:'Tap Add a habit, or Task 1 in Demo controls.',h:['H1 Status','H10 Help']};
+ if(s==='today'&&S.protectedDay)return{t:2,i:4,done:true,title:'Task 2 done',say:'The dashboard confirms the new state: Streak protected, in green. Now show Fix 2 in Figma (07 Final).',next:'Switch to Figma, Evaluation fixes board.',h:['H1 Visibility of status']};
+ if(s==='today'&&S.risk)return{t:2,i:1,title:'Streak at risk',say:'Amber means attention, not failure, and the wording never blames her. Red is only for real errors.',next:'Tap Adjust on the banner.',h:['H2 Real-world language','H1 Status']};
+ if(s==='today'&&TS&&TS.act==='Undo')return{t:1,i:4,title:'Logged, with Undo',say:'One tap to log, one tap to undo. The ring moved and the toast confirms it.',next:'Tap Undo, then tap the check again.',h:['H3 User control','H1 Status']};
+ if(s==='today')return{t:1,i:S.habits.some(h=>h.id==='read'&&h.done)?5:3,title:'Today dashboard',say:'The biggest element answers “how is today going”: the ring. Each habit is its own card and all rows look alike.',next:S.habits.some(h=>h.id==='read'&&h.done)?'Optional: tap the Water row. Or start Task 2 in Demo controls.':'Tap the check circle on Read 15 minutes.',h:['H1 Status','Hierarchy','Common region','Similarity']};
+ if(s==='detail')return{t:1,i:5,title:'Habit detail',say:'The − / + stepper means she can’t type an invalid amount.',next:'Tap Back.',h:['H5 Error prevention','H3 Back']};
+ if(s==='buffer')return{t:2,i:2,title:'Streak buffer',say:'My tester hesitated here, so Pip now explains “buffer” in one sentence and the reason is optional. Protect goes disabled while the toggle is off.',next:'Toggle off and on, tap Travelling, − target, then Protect my streak.',h:['H2 Real-world match','H10 Help','H5 Disabled state']};
+ if(s==='protected')return{t:2,i:4,title:'Streak protected',say:'Clear confirmation of what changed, and Pip is relieved.',next:'Tap Back to today.',h:['H1 Status']};
+ if(s==='add')return{t:0,i:-1,title:'Add a habit',say:'Presets again, up to 6 habits.',next:'Pick one or go back.',h:['H6 Recognition']};
+ return{t:0,i:-1,title:s==='streaks'?'Streaks tab':s==='insights'?'Insights tab':'Screen',say:'Calm, minimal layout: one idea per screen.',next:'Go back to Today.',h:['H8 Minimal design','H4 Consistency']};
+}
+function notes(){
+ const n=$('notes');if(!n||n.hidden)return;
+ const c=cue(),list=(arr,t)=>`<ol>${arr.map((x,k)=>`<li class="${c.t===t?(k===c.i?(c.done?'ok':'on'):k<c.i?'ok':''):''}">${x}</li>`).join('')}</ol>`;
+ n.innerHTML=`<h3>Presenter notes</h3><p class="sub">Only you see this when it’s open. Press N to hide.</p>
+ <div class="now"><b>${c.title}</b><p class="say">“${c.say}”</p><p class="next">Next: ${c.next}</p><div class="hs">${c.h.map(x=>`<span>${x}</span>`).join('')}</div></div>
+ <h4>Task 1 · Log a habit in one tap</h4>${list(T1,1)}<h4>Task 2 · Flex your streak</h4>${list(T2,2)}
+ <h4>Timing</h4><ol><li>0:00 Brief in Figma</li><li>1:00 Task 1</li><li>2:30 Task 2</li><li>4:00 One fix in Figma, stop at 5:00</li></ol>`;
+}
+function setNotes(on){$('notes').hidden=!on;$('notesT').setAttribute('aria-pressed',on);try{localStorage.setItem('hp-notes',on?'1':'0')}catch(e){}notes()}
+$('notesT').onclick=()=>setNotes($('notes').hidden);
+document.addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))setNotes($('notes').hidden)});
+try{if(localStorage.getItem('hp-notes')==='1')$('notes').hidden=false}catch(e){}
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})};tick();setInterval(tick,30000);
 drawDemo();render();
 }
 </script>
